@@ -45,7 +45,7 @@ Seis páginas em tema escuro, com banner, navegação por botões e filtros sinc
 - **Clientes:** gasto por faixa etária e escolaridade, perfil por gênero e estado civil, clientes ativos por mês.
 - **Devoluções:** motivos, taxa mensal, taxa por tipo de produto e produtos mais devolvidos.
 
-> As capturas ficam em `docs/prints/` (`01-resumo.png` a `05-devolucoes.png`).
+![Capa](docs/prints/00-capa.png)
 
 | Resumo executivo | Produtos |
 |---|---|
