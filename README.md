@@ -133,6 +133,12 @@ Os totais do modelo foram conferidos contra um cálculo independente feito diret
 - O cadastro original de clientes traz nome, e-mail e documento, e o de lojas traz nome e documento do gerente. Mesmo sendo dados de exemplo, **essas colunas não entram no repositório**: o script [`scripts/anonimizar-bases.ps1`](scripts/anonimizar-bases.ps1) gera `data/clientes.csv` e `data/lojas.csv` só com as colunas que o relatório usa (gênero, nascimento, estado civil, filhos e escolaridade; nome, tipo, colaboradores e localidade da loja).
 - As imagens por tipo de produto são links externos que vieram na base do curso. O relatório não as exibe.
 
+## Lista de componentes (SBOM)
+
+[`docs/sbom.cyclonedx.json`](docs/sbom.cyclonedx.json) lista, em CycloneDX 1.5, as bases (com SHA-256), os formatos do projeto, os scripts e as ferramentas usadas. Para regenerar depois de mudar as bases: `python scripts/gerar-sbom.py .`
+
+O que **não** cobre: o Power BI Desktop e o serviço de publicação são da Microsoft e ficam fora do controle do repositório. O projeto não usa pacotes de terceiros (os scripts Python usam só a biblioteca padrão), então não há dependências a varrer por vulnerabilidades.
+
 ## Estrutura
 
 ```
@@ -142,5 +148,7 @@ AnaliseComercial.Report/           relatório (PBIR): páginas, visuais e tema
 data/                              bases usadas pelo relatório
 scripts/anonimizar-bases.ps1       gera data/ a partir das planilhas originais
 scripts/gerar-relatorio.py         gera as páginas e visuais do relatório (PBIR)
+scripts/gerar-sbom.py              gera o SBOM em docs/sbom.cyclonedx.json
 docs/prints/                       capturas das páginas
+docs/sbom.cyclonedx.json           lista de componentes (CycloneDX)
 ```

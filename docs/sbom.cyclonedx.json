@@ -1,0 +1,254 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:82049e39-bfe5-558c-bcdc-8bb84b33b7de",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "projeto",
+      "name": "portfolio-analise-comercial",
+      "description": "Relatório Power BI de análise comercial (dados de estudo, empresa fictícia)."
+    },
+    "properties": [
+      {
+        "name": "limite",
+        "value": "O Power BI Desktop e o serviço de publicação ficam fora do controle do repositório."
+      },
+      {
+        "name": "dados-pessoais",
+        "value": "clientes.csv e lojas.csv já saem sem nome, e-mail, documento e gerente."
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "application",
+      "bom-ref": "tool:power-bi-desktop",
+      "name": "Power BI Desktop",
+      "version": "2.161",
+      "supplier": {
+        "name": "Microsoft"
+      }
+    },
+    {
+      "type": "application",
+      "bom-ref": "tool:python",
+      "name": "Python",
+      "description": "Gera o relatório (gerar-relatorio.py) e este SBOM; só biblioteca padrão, sem pacotes externos."
+    },
+    {
+      "type": "application",
+      "bom-ref": "tool:excel",
+      "name": "Microsoft Excel",
+      "description": "Usado via COM por anonimizar-bases.ps1 para ler as bases originais."
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:AnaliseComercial.pbip",
+      "name": "Formato PBIP (projeto do Power BI)",
+      "description": "AnaliseComercial.pbip"
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:AnaliseComercial.SemanticModel/definition.pbism",
+      "name": "Modelo semântico em TMDL",
+      "description": "AnaliseComercial.SemanticModel/definition.pbism"
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:AnaliseComercial.Report/definition.pbir",
+      "name": "Relatório em PBIR",
+      "description": "AnaliseComercial.Report/definition.pbir"
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:scripts/anonimizar-bases.ps1",
+      "name": "anonimizar-bases.ps1",
+      "description": "scripts/anonimizar-bases.ps1"
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:scripts/gerar-relatorio.py",
+      "name": "gerar-relatorio.py",
+      "description": "scripts/gerar-relatorio.py"
+    },
+    {
+      "type": "data",
+      "bom-ref": "data:data/Base Devoluções.xlsx",
+      "name": "data/Base Devoluções.xlsx",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c5dfe13152c925bbecbf95fd7c5a96407ae0766256f8569a49ad8398393d3dbd"
+        }
+      ],
+      "properties": [
+        {
+          "name": "papel",
+          "value": "base de dados lida pelo Power Query (Folder.Files)"
+        }
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "data:data/Base Vendas - 2020.xlsx",
+      "name": "data/Base Vendas - 2020.xlsx",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5a562bd98803a8e12abe167295339083208c30ea296d5b8b77602205bc0fefe3"
+        }
+      ],
+      "properties": [
+        {
+          "name": "papel",
+          "value": "base de dados lida pelo Power Query (Folder.Files)"
+        }
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "data:data/Base Vendas - 2021.xlsx",
+      "name": "data/Base Vendas - 2021.xlsx",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9e23159790f96024203aa52e3d15ec8474324004f283583abbba8d81d9a39909"
+        }
+      ],
+      "properties": [
+        {
+          "name": "papel",
+          "value": "base de dados lida pelo Power Query (Folder.Files)"
+        }
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "data:data/Base Vendas - 2022.xlsx",
+      "name": "data/Base Vendas - 2022.xlsx",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "74bc47799c1c1e411c08c9e7a1fb460a1bde1bba08e222a4e85fc64ffcc2bb85"
+        }
+      ],
+      "properties": [
+        {
+          "name": "papel",
+          "value": "base de dados lida pelo Power Query (Folder.Files)"
+        }
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "data:data/Cadastro Localidades.xlsx",
+      "name": "data/Cadastro Localidades.xlsx",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1aaccff0294bb8ea03665e3f976d3bd1c7a2738359ddc53ee607f0829540b532"
+        }
+      ],
+      "properties": [
+        {
+          "name": "papel",
+          "value": "base de dados lida pelo Power Query (Folder.Files)"
+        }
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "data:data/Cadastro Produtos.xlsx",
+      "name": "data/Cadastro Produtos.xlsx",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "931bcc391bc91989ad478394a1f2b5fc622799f4ca7a03bc85bb45ea41ffe7bb"
+        }
+      ],
+      "properties": [
+        {
+          "name": "papel",
+          "value": "base de dados lida pelo Power Query (Folder.Files)"
+        }
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "data:data/clientes.csv",
+      "name": "data/clientes.csv",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a5cb4924f4022f20d4201b77ab95f1e9e092e6aecea306a321a8cd5dc3943438"
+        }
+      ],
+      "properties": [
+        {
+          "name": "papel",
+          "value": "base de dados lida pelo Power Query (Folder.Files)"
+        }
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "data:data/Imagens.xlsx",
+      "name": "data/Imagens.xlsx",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b0d03f04783aaee9834d06fca49d42a99b3f36113e709ff5e91d4e1ec78d67ee"
+        }
+      ],
+      "properties": [
+        {
+          "name": "papel",
+          "value": "base de dados lida pelo Power Query (Folder.Files)"
+        }
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "data:data/lojas.csv",
+      "name": "data/lojas.csv",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4c3c05022cd5b5de886c40f7644f26bd859484486a3fb4aa2b8d3cb2f6f62ca3"
+        }
+      ],
+      "properties": [
+        {
+          "name": "papel",
+          "value": "base de dados lida pelo Power Query (Folder.Files)"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "projeto",
+      "dependsOn": [
+        "tool:power-bi-desktop",
+        "tool:python",
+        "tool:excel",
+        "file:AnaliseComercial.pbip",
+        "file:AnaliseComercial.SemanticModel/definition.pbism",
+        "file:AnaliseComercial.Report/definition.pbir",
+        "file:scripts/anonimizar-bases.ps1",
+        "file:scripts/gerar-relatorio.py",
+        "data:data/Base Devoluções.xlsx",
+        "data:data/Base Vendas - 2020.xlsx",
+        "data:data/Base Vendas - 2021.xlsx",
+        "data:data/Base Vendas - 2022.xlsx",
+        "data:data/Cadastro Localidades.xlsx",
+        "data:data/Cadastro Produtos.xlsx",
+        "data:data/clientes.csv",
+        "data:data/Imagens.xlsx",
+        "data:data/lojas.csv"
+      ]
+    }
+  ]
+}
