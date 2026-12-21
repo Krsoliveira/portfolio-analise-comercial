@@ -79,7 +79,8 @@ class Pagina:
                     "sort": [{"field": campo, "direction": direcao}], "isDefaultSort": True}
         if objetos:
             visual["objects"] = objetos
-        vco = dict(container or {})
+        # Esconde a barra de ícones (filtro, modo de foco, mais opções) que aparece ao passar o mouse.
+        vco = {"visualHeader": [{"properties": {"show": lit(False)}}], **(container or {})}
         if titulo is not None:
             vco["title"] = [{"properties": {
                 "show": lit(True), "text": lit(titulo), "fontColor": cor(TEXTO), "fontSize": lit(13),
