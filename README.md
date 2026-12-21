@@ -2,6 +2,8 @@
 
 Relatório de Power BI que acompanha **faturamento, lucro, clientes e devoluções** de uma rede varejista fictícia, a **Vértice Eletro**, com 306 lojas em 34 países, de janeiro de 2020 a junho de 2022.
 
+**[Ver o relatório online](https://app.powerbi.com/view?r=eyJrIjoiMGE1YWFmMTMtZTZjYS00NzE1LWIwOWUtMTZiZWI1YWUyOGRiIiwidCI6IjA2NWE1ZTM3LTFkMzUtNGNlZC04MjM0LTdhNjM2YjAxMjdkYiJ9&pageName=capa)** (Power BI, interativo: use os botões no topo para trocar de página e as listas para filtrar).
+
 ## O problema de negócio
 
 A diretoria comercial quer responder, em uma tela por assunto:
