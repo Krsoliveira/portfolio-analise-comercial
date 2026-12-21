@@ -1,0 +1,12 @@
+# Power BI Desktop: cache e configurações locais
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+*.pbix
+
+# Arquivos de bloqueio do Excel
+~$*
+
+# Instruções de agente ficam só na máquina
+CLAUDE.md
+AGENTS.md
+.claude/
