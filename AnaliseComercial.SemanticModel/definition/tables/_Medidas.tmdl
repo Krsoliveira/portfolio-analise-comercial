@@ -1,0 +1,228 @@
+/// Todas as medidas do relatório, organizadas por pasta.
+table _Medidas
+
+	/// Receita bruta: quantidade vendida × preço unitário do cadastro.
+	measure Faturamento = SUMX ( fVendas, fVendas[Qtd Vendida] * RELATED ( dProdutos[Preço Unitário] ) )
+		formatString: \R\$\ #,0.00
+		displayFolder: Vendas
+
+	measure Custo = SUMX ( fVendas, fVendas[Qtd Vendida] * RELATED ( dProdutos[Custo Unitário] ) )
+		formatString: \R\$\ #,0.00
+		displayFolder: Vendas
+
+	measure Lucro = [Faturamento] - [Custo]
+		formatString: \R\$\ #,0.00
+		displayFolder: Vendas
+
+	measure 'Margem %' = DIVIDE ( [Lucro], [Faturamento] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Vendas
+
+	measure 'Qtd Vendida' = SUM ( fVendas[Qtd Vendida] )
+		formatString: #,0
+		displayFolder: Vendas
+
+	measure Pedidos = DISTINCTCOUNT ( fVendas[Ordem de Compra] )
+		formatString: #,0
+		displayFolder: Vendas
+
+	measure 'Ticket Médio' = DIVIDE ( [Faturamento], [Pedidos] )
+		formatString: \R\$\ #,0.00
+		displayFolder: Vendas
+
+	measure 'Clientes Ativos' = DISTINCTCOUNT ( fVendas[ID Cliente] )
+		formatString: #,0
+		displayFolder: Clientes
+
+	measure 'Faturamento por Cliente' = DIVIDE ( [Faturamento], [Clientes Ativos] )
+		formatString: \R\$\ #,0.00
+		displayFolder: Clientes
+
+	measure 'Pedidos por Cliente' = DIVIDE ( [Pedidos], [Clientes Ativos] )
+		formatString: #,0.00
+		displayFolder: Clientes
+
+	measure Colaboradores = SUM ( dLojas[Quantidade Colaboradores] )
+		formatString: #,0
+		displayFolder: Lojas
+
+	measure 'Faturamento por Colaborador' = DIVIDE ( [Faturamento], [Colaboradores] )
+		formatString: \R\$\ #,0.00
+		displayFolder: Lojas
+
+	/// Faturamento do mesmo período do ano anterior. Só considera dias até a última venda da base,
+	/// para o 1º semestre de 2022 ser comparado com o 1º semestre de 2021, e não com o ano inteiro.
+	measure 'Faturamento AA' =
+			CALCULATE (
+			    [Faturamento],
+			    CALCULATETABLE ( SAMEPERIODLASTYEAR ( dCalendario[Data] ), dCalendario[Tem Vendas] = TRUE () )
+			)
+		formatString: \R\$\ #,0.00
+		displayFolder: Tempo
+
+	/// Variação contra o mesmo período do ano anterior. Em branco quando há mais de um ano no filtro.
+	measure 'Var % Faturamento AA' =
+			VAR Atual = [Faturamento]
+			VAR Anterior = [Faturamento AA]
+			RETURN
+			    IF ( HASONEVALUE ( dCalendario[Ano] ) && NOT ISBLANK ( Anterior ), DIVIDE ( Atual - Anterior, Anterior ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Tempo
+
+	measure 'Lucro AA' =
+			CALCULATE (
+			    [Lucro],
+			    CALCULATETABLE ( SAMEPERIODLASTYEAR ( dCalendario[Data] ), dCalendario[Tem Vendas] = TRUE () )
+			)
+		formatString: \R\$\ #,0.00
+		displayFolder: Tempo
+
+	measure 'Var % Lucro AA' =
+			VAR Atual = [Lucro]
+			VAR Anterior = [Lucro AA]
+			RETURN
+			    IF ( HASONEVALUE ( dCalendario[Ano] ) && NOT ISBLANK ( Anterior ), DIVIDE ( Atual - Anterior, Anterior ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Tempo
+
+	/// Texto do selo de variação nos cartões: seta + percentual. Pede um ano selecionado, senão a comparação não existe.
+	measure 'Selo Var Faturamento' =
+			VAR v = [Var % Faturamento AA]
+			RETURN
+			    IF ( ISBLANK ( v ), "Selecione um ano", IF ( v >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( v ), "0.0%" ) & " vs ano anterior" )
+		displayFolder: Tempo\Selos
+
+	measure 'Cor Var Faturamento' =
+			VAR v = [Var % Faturamento AA]
+			RETURN IF ( ISBLANK ( v ), "#9aa8bf", IF ( v >= 0, "#0aac23", "#eb6263" ) )
+		displayFolder: Tempo\Selos
+
+	measure 'Selo Var Lucro' =
+			VAR v = [Var % Lucro AA]
+			RETURN
+			    IF ( ISBLANK ( v ), "Selecione um ano", IF ( v >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( v ), "0.0%" ) & " vs ano anterior" )
+		displayFolder: Tempo\Selos
+
+	measure 'Cor Var Lucro' =
+			VAR v = [Var % Lucro AA]
+			RETURN IF ( ISBLANK ( v ), "#9aa8bf", IF ( v >= 0, "#0aac23", "#eb6263" ) )
+		displayFolder: Tempo\Selos
+
+	measure 'Selo Margem' = "Lucro ÷ faturamento"
+		displayFolder: Tempo\Selos
+
+	measure 'Selo Pedidos' = "Ordens de compra"
+		displayFolder: Tempo\Selos
+
+	measure 'Selo Ticket' = "Faturamento ÷ pedidos"
+		displayFolder: Tempo\Selos
+
+	measure 'Selo Devolução' = "Devolvidas ÷ vendidas"
+		displayFolder: Tempo\Selos
+
+	measure 'Faturamento Acumulado no Ano' = CALCULATE ( [Faturamento], DATESYTD ( dCalendario[Data] ) )
+		formatString: \R\$\ #,0.00
+		displayFolder: Tempo
+
+	measure 'Qtd Devolvida' = SUM ( fDevolucoes[Qtd Devolvida] )
+		formatString: #,0
+		displayFolder: Devoluções
+
+	/// Unidades devolvidas ÷ unidades vendidas no mesmo filtro. A devolução é datada pelo dia em que ocorreu,
+	/// não pelo dia da venda; por mês a taxa é uma aproximação.
+	measure 'Taxa de Devolução' = DIVIDE ( [Qtd Devolvida], [Qtd Vendida] )
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Devoluções
+
+	/// Receita das unidades devolvidas, pelo preço unitário do cadastro.
+	measure 'Valor Devolvido' = SUMX ( fDevolucoes, fDevolucoes[Qtd Devolvida] * RELATED ( dProdutos[Preço Unitário] ) )
+		formatString: \R\$\ #,0.00
+		displayFolder: Devoluções
+
+	measure '% do Faturamento Devolvido' = DIVIDE ( [Valor Devolvido], [Faturamento] )
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Devoluções
+
+	measure 'Ranking Produto' =
+			IF (
+			    ISINSCOPE ( dProdutos[Produto] ) && NOT ISBLANK ( [Faturamento] ),
+			    RANKX ( ALLSELECTED ( dProdutos[Produto] ), [Faturamento], , DESC, DENSE )
+			)
+		formatString: 0
+		displayFolder: Ranking
+
+	/// Faturamento só dos 10 primeiros produtos no filtro atual (para o gráfico de top 10).
+	measure 'Faturamento Top 10 Produtos' = IF ( [Ranking Produto] <= 10, [Faturamento] )
+		formatString: \R\$\ #,0.00
+		displayFolder: Ranking
+
+	measure 'Ranking Loja' =
+			IF (
+			    ISINSCOPE ( dLojas[Nome da Loja] ) && NOT ISBLANK ( [Faturamento] ),
+			    RANKX ( ALLSELECTED ( dLojas ), [Faturamento], , DESC, DENSE )
+			)
+		formatString: 0
+		displayFolder: Ranking
+
+	measure 'Participação no Faturamento' =
+			DIVIDE ( [Faturamento], CALCULATE ( [Faturamento], ALLSELECTED ( dProdutos ) ) )
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Ranking
+
+	/// Participação acumulada do produto, do maior faturamento para o menor (base da curva ABC).
+	measure '% Acumulado' =
+			VAR FaturamentoProduto = [Faturamento]
+			VAR Total = CALCULATE ( [Faturamento], ALLSELECTED ( dProdutos ) )
+			VAR Acumulado =
+			    SUMX (
+			        FILTER (
+			            ADDCOLUMNS ( ALLSELECTED ( dProdutos[Produto] ), "@Fat", [Faturamento] ),
+			            [@Fat] >= FaturamentoProduto
+			        ),
+			        [@Fat]
+			    )
+			RETURN
+			    IF ( ISINSCOPE ( dProdutos[Produto] ) && NOT ISBLANK ( FaturamentoProduto ), DIVIDE ( Acumulado, Total ) )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Ranking
+
+	/// Curva ABC: A até 80% do faturamento acumulado, B até 95%, C o restante.
+	measure 'Classe ABC' =
+			VAR Pct = [% Acumulado]
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( Pct ), BLANK (), Pct <= 0.8, "A", Pct <= 0.95, "B", "C" )
+		displayFolder: Ranking
+
+	/// Controle de qualidade: deve ser 0. Vendas cujo SKU, loja ou cliente não existe no cadastro.
+	measure 'Vendas sem Cadastro' =
+			COUNTROWS (
+			    FILTER (
+			        fVendas,
+			        ISBLANK ( RELATED ( dProdutos[Produto] ) )
+			            || ISBLANK ( RELATED ( dLojas[Nome da Loja] ) )
+			            || ISBLANK ( RELATED ( dClientes[Gênero] ) )
+			    )
+			) + 0
+		formatString: 0
+		displayFolder: Controle
+
+	measure 'Linhas de Vendas' = COUNTROWS ( fVendas )
+		formatString: #,0
+		displayFolder: Controle
+
+	measure 'Linhas de Devoluções' = COUNTROWS ( fDevolucoes )
+		formatString: #,0
+		displayFolder: Controle
+
+	column Valor
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Valor]
+
+	partition _Medidas = calculated
+		mode: import
+		source = ROW ( "Valor", 0 )
+

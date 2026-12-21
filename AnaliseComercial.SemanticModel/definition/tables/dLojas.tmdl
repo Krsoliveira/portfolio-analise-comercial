@@ -1,0 +1,70 @@
+/// Lojas com país e continente (cadastro de localidades incorporado). Sem gerente nem documento: removidos na anonimização.
+table dLojas
+
+	column 'ID Loja'
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: ID Loja
+
+	column 'Nome da Loja'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Nome da Loja
+
+	column 'Quantidade Colaboradores'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		summarizeBy: sum
+		sourceColumn: Quantidade Colaboradores
+
+	column 'Tipo de Loja'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Tipo de Loja
+
+	column 'ID Localidade'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: ID Localidade
+
+	column País
+		dataType: string
+		dataCategory: Country
+		summarizeBy: none
+		sourceColumn: País
+
+	column Continente
+		dataType: string
+		dataCategory: Continent
+		summarizeBy: none
+		sourceColumn: Continente
+
+	partition dLojas = m
+		mode: import
+		source =
+				let
+				    Arquivos = Folder.Files(PastaDados),
+				    Lojas = Table.PromoteHeaders(
+				        Csv.Document(Arquivos{[Name = "lojas.csv"]}[Content], [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				        [PromoteAllScalars = true]),
+				    LojasTipadas = Table.TransformColumnTypes(Lojas, {
+				        {"ID Loja", Int64.Type}, {"Nome da Loja", type text}, {"Quantidade Colaboradores", Int64.Type},
+				        {"Tipo", type text}, {"ID Localidade", Int64.Type}}),
+				    Localidades = Excel.Workbook(Arquivos{[Name = "Cadastro Localidades.xlsx"]}[Content], true){[Item = "Plan1", Kind = "Sheet"]}[Data],
+				    LocalidadesTipadas = Table.TransformColumnTypes(
+				        Table.SelectColumns(Localidades, {"ID Localidade", "País", "Continente"}),
+				        {{"ID Localidade", Int64.Type}, {"País", type text}, {"Continente", type text}}),
+				    ComLocal = Table.NestedJoin(LojasTipadas, {"ID Localidade"}, LocalidadesTipadas, {"ID Localidade"}, "Local", JoinKind.LeftOuter),
+				    Expandida = Table.ExpandTableColumn(ComLocal, "Local", {"País", "Continente"}),
+				    Renomeada = Table.RenameColumns(Expandida, {{"Tipo", "Tipo de Loja"}})
+				in
+				    Renomeada
+
+	annotation PBI_ResultType = Table
+

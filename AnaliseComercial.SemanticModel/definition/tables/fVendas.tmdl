@@ -1,0 +1,62 @@
+/// Uma linha por item vendido: as três bases anuais (2020 a jun/2022) combinadas.
+table fVendas
+
+	column 'Data da Venda'
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy
+		summarizeBy: none
+		sourceColumn: Data da Venda
+
+	column 'Ordem de Compra'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Ordem de Compra
+
+	column SKU
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: SKU
+
+	column 'ID Cliente'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: ID Cliente
+
+	column 'Qtd Vendida'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		summarizeBy: sum
+		sourceColumn: Qtd Vendida
+
+	column 'ID Loja'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: ID Loja
+
+	partition fVendas = m
+		mode: import
+		source =
+				let
+				    Arquivos = Folder.Files(PastaDados),
+				    BasesVendas = Table.SelectRows(Arquivos, each Text.StartsWith([Name], "Base Vendas") and Text.Lower([Extension]) = ".xlsx"),
+				    ComDados = Table.AddColumn(BasesVendas, "Dados", each Excel.Workbook([Content], true){[Item = "Plan1", Kind = "Sheet"]}[Data]),
+				    Combinadas = Table.Combine(ComDados[Dados]),
+				    Colunas = Table.SelectColumns(Combinadas, {"Data da Venda", "Ordem de Compra", "SKU", "ID Cliente", "Qtd Vendida", "ID Loja"}),
+				    // As planilhas trazem linhas vazias no fim do intervalo usado.
+				    SemVazias = Table.SelectRows(Colunas, each [SKU] <> null and [SKU] <> ""),
+				    Tipadas = Table.TransformColumnTypes(SemVazias, {
+				        {"Data da Venda", type date}, {"Ordem de Compra", type text}, {"SKU", type text},
+				        {"ID Cliente", Int64.Type}, {"Qtd Vendida", Int64.Type}, {"ID Loja", Int64.Type}})
+				in
+				    Tipadas
+
+	annotation PBI_ResultType = Table
+

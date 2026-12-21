@@ -1,0 +1,110 @@
+/// Perfil dos clientes. Nome, e-mail e documento foram removidos na anonimização (scripts/anonimizar-bases.ps1).
+table dClientes
+
+	column 'ID Cliente'
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: ID Cliente
+
+	column Gênero
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Gênero
+
+	column 'Data Nascimento'
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy
+		summarizeBy: none
+		sourceColumn: Data Nascimento
+
+	column 'Estado Civil'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Estado Civil
+
+	column 'Num Filhos'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Num Filhos
+
+	column 'Nível Escolar'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Nível Escolar
+		sortByColumn: 'Ordem Nível Escolar'
+
+	column 'Ordem Nível Escolar'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Ordem Nível Escolar
+
+	/// Idade na data da última venda da base, para o perfil não envelhecer com o relógio de quem abre o relatório.
+	column Idade = INT(YEARFRAC(dClientes[Data Nascimento], MAX(fVendas[Data da Venda])))
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+
+	column 'Faixa Etária' =
+			SWITCH(
+			    TRUE(),
+			    dClientes[Idade] < 25, "Até 24",
+			    dClientes[Idade] < 35, "25 a 34",
+			    dClientes[Idade] < 45, "35 a 44",
+			    dClientes[Idade] < 55, "45 a 54",
+			    dClientes[Idade] < 65, "55 a 64",
+			    "65 ou mais"
+			)
+		dataType: string
+		summarizeBy: none
+		sortByColumn: 'Ordem Faixa Etária'
+
+	column 'Ordem Faixa Etária' =
+			SWITCH(
+			    TRUE(),
+			    dClientes[Idade] < 25, 1,
+			    dClientes[Idade] < 35, 2,
+			    dClientes[Idade] < 45, 3,
+			    dClientes[Idade] < 55, 4,
+			    dClientes[Idade] < 65, 5,
+			    6
+			)
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+
+	partition dClientes = m
+		mode: import
+		source =
+				let
+				    Arquivos = Folder.Files(PastaDados),
+				    Clientes = Table.PromoteHeaders(
+				        Csv.Document(Arquivos{[Name = "clientes.csv"]}[Content], [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				        [PromoteAllScalars = true]),
+				    // O script de anonimização grava a data em ISO (aaaa-mm-dd).
+				    Tipadas = Table.TransformColumnTypes(Clientes, {
+				        {"ID Cliente", Int64.Type}, {"Genero", type text}, {"Data Nascimento", type date},
+				        {"Estado Civil", type text}, {"Num Filhos", Int64.Type}, {"Nivel Escolar", type text}}, "en-US"),
+				    Decodificadas = Table.TransformColumns(Tipadas, {
+				        {"Genero", each if _ = "F" then "Feminino" else if _ = "M" then "Masculino" else "Não informado", type text},
+				        {"Estado Civil", each if _ = "C" then "Casado(a)" else if _ = "S" then "Solteiro(a)" else "Não informado", type text}}),
+				    OrdemEscolar = Table.AddColumn(Decodificadas, "Ordem Nível Escolar", each
+				        if [Nivel Escolar] = "Ensino Médio Incompleto" then 1
+				        else if [Nivel Escolar] = "Ensino Médio Completo" then 2
+				        else if [Nivel Escolar] = "Superior Incompleto" then 3
+				        else if [Nivel Escolar] = "Superior Completo" then 4
+				        else if [Nivel Escolar] = "Pós Graduação" then 5
+				        else 9, Int64.Type),
+				    Renomeadas = Table.RenameColumns(OrdemEscolar, {{"Genero", "Gênero"}, {"Nivel Escolar", "Nível Escolar"}})
+				in
+				    Renomeadas
+
+	annotation PBI_ResultType = Table
+

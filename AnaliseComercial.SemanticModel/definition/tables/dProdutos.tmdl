@@ -1,0 +1,72 @@
+/// Cadastro de produtos com preço e custo unitário. A marca da base de estudo vira a marca própria da empresa fictícia.
+table dProdutos
+
+	column SKU
+		dataType: string
+		isHidden
+		isKey
+		summarizeBy: none
+		sourceColumn: SKU
+
+	column Produto
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Produto
+
+	column Marca
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Marca
+
+	column 'Tipo do Produto'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Tipo do Produto
+
+	column 'Preço Unitário'
+		dataType: decimal
+		isHidden
+		formatString: \R\$\ #,0.00
+		summarizeBy: none
+		sourceColumn: Preço Unitário
+
+	column 'Custo Unitário'
+		dataType: decimal
+		isHidden
+		formatString: \R\$\ #,0.00
+		summarizeBy: none
+		sourceColumn: Custo Unitário
+
+	column Imagem
+		dataType: string
+		dataCategory: ImageUrl
+		summarizeBy: none
+		sourceColumn: Imagem
+
+	partition dProdutos = m
+		mode: import
+		source =
+				let
+				    Arquivos = Folder.Files(PastaDados),
+				    Planilha = (arquivo as text, aba as text) => Excel.Workbook(Arquivos{[Name = arquivo]}[Content], true){[Item = aba, Kind = "Sheet"]}[Data],
+				    // Preço e custo vêm como texto com ponto decimal ("25.95"): converter com cultura en-US.
+				    ParaNumero = (valor) => if valor is number then valor else Number.FromText(Text.From(valor), "en-US"),
+				    Produtos = Planilha("Cadastro Produtos.xlsx", "Produtos"),
+				    Colunas = Table.SelectColumns(Produtos, {"SKU", "Produto", "Marca", "Tipo do Produto", "Preço Unitario", "Custo Unitario"}),
+				    SemVazias = Table.SelectRows(Colunas, each [SKU] <> null and [SKU] <> ""),
+				    Renomeadas = Table.RenameColumns(SemVazias, {{"Preço Unitario", "Preço Unitário"}, {"Custo Unitario", "Custo Unitário"}}),
+				    Numeros = Table.TransformColumns(Renomeadas, {{"Preço Unitário", ParaNumero}, {"Custo Unitário", ParaNumero}}),
+				    MarcaPropria = Table.TransformColumns(Numeros, {
+				        {"Produto", each Text.Replace(Text.Replace(_, "Hashtag Eletro", NomeEmpresa), "Hashtag", NomeEmpresa)},
+				        {"Marca", each if _ = "Hashtag" then NomeEmpresa else _}}),
+				    Imagens = Planilha("Imagens.xlsx", "Plan1"),
+				    ComImagem = Table.NestedJoin(MarcaPropria, {"Tipo do Produto"}, Imagens, {"Tipo do Produto"}, "Img", JoinKind.LeftOuter),
+				    Expandida = Table.ExpandTableColumn(ComImagem, "Img", {"Imagem"}),
+				    Tipadas = Table.TransformColumnTypes(Expandida, {
+				        {"SKU", type text}, {"Produto", type text}, {"Marca", type text}, {"Tipo do Produto", type text},
+				        {"Preço Unitário", Currency.Type}, {"Custo Unitário", Currency.Type}, {"Imagem", type text}})
+				in
+				    Tipadas
+
+	annotation PBI_ResultType = Table
+

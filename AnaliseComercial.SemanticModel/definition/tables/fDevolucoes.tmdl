@@ -1,0 +1,51 @@
+/// Uma linha por devolução registrada, com loja, produto e motivo.
+table fDevolucoes
+
+	column 'Data Devolução'
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy
+		summarizeBy: none
+		sourceColumn: Data Devolução
+
+	column 'ID Loja'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: ID Loja
+
+	column SKU
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: SKU
+
+	column 'Qtd Devolvida'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		summarizeBy: sum
+		sourceColumn: Qtd Devolvida
+
+	column 'Motivo Devolução'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Motivo Devolução
+
+	partition fDevolucoes = m
+		mode: import
+		source =
+				let
+				    Arquivos = Folder.Files(PastaDados),
+				    Devolucoes = Excel.Workbook(Arquivos{[Name = "Base Devoluções.xlsx"]}[Content], true){[Item = "Plan1", Kind = "Sheet"]}[Data],
+				    Colunas = Table.SelectColumns(Devolucoes, {"Data Devolução", "ID Loja", "SKU", "Qtd Devolvida", "Motivo Devolução"}),
+				    SemVazias = Table.SelectRows(Colunas, each [SKU] <> null and [SKU] <> ""),
+				    Tipadas = Table.TransformColumnTypes(SemVazias, {
+				        {"Data Devolução", type date}, {"ID Loja", Int64.Type}, {"SKU", type text},
+				        {"Qtd Devolvida", Int64.Type}, {"Motivo Devolução", type text}})
+				in
+				    Tipadas
+
+	annotation PBI_ResultType = Table
+
