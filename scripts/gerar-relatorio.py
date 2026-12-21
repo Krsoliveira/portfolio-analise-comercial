@@ -226,13 +226,21 @@ def bolhas(pagina, x, y, w, h, categoria, eixo_x, eixo_y, tamanho, reproducao, t
                         "legend": [{"properties": {"show": lit(False)}}]})
 
 
-def tabela(pagina, x, y, w, h, colunas, titulo, ordenar, subtitulo=None):
+def tabela(pagina, x, y, w, h, colunas, titulo, ordenar, subtitulo=None, larguras=None, fonte=None):
+    """larguras: largura em px de cada coluna, na ordem de `colunas` (evita corte e rolagem horizontal)."""
+    cabecalho = {"fontColor": cor("#ffffff"), "backColor": cor(BANNER)}
+    valores = {"fontColor": cor(TEXTO), "backColor": cor(CARTAO), "backColorSecondary": cor("#162238")}
+    if fonte:
+        cabecalho["fontSize"] = lit(fonte)
+        valores["fontSize"] = lit(fonte)
+    objetos = {"columnHeaders": [{"properties": cabecalho}],
+               "values": [{"properties": valores}],
+               "grid": [{"properties": {"gridVertical": lit(False), "gridHorizontalColor": cor(BORDA)}}]}
+    if larguras:
+        objetos["columnWidth"] = [{"properties": {"value": lit(largura)}, "selector": {"metadata": coluna_["queryRef"]}}
+                                  for coluna_, largura in zip(colunas, larguras)]
     pagina.add("tableEx", x, y, w, h, {"Values": colunas}, titulo=titulo, subtitulo=subtitulo,
-               ordenar=(ordenar["field"], "Descending"),
-               objetos={"columnHeaders": [{"properties": {"fontColor": cor("#ffffff"), "backColor": cor(BANNER)}}],
-                        "values": [{"properties": {"fontColor": cor(TEXTO), "backColor": cor(CARTAO),
-                                                   "backColorSecondary": cor("#162238")}}],
-                        "grid": [{"properties": {"gridVertical": lit(False), "gridHorizontalColor": cor(BORDA)}}]})
+               ordenar=(ordenar["field"], "Descending"), objetos=objetos)
 
 
 FILTROS_PADRAO = [("dCalendario", "Ano"), ("dLojas", "Continente"), ("dProdutos", "Tipo do Produto")]
@@ -342,7 +350,8 @@ def pagina_lojas():
     tabela(p, xr, y + h1 + ESPACO, wr, h_total - h1 - ESPACO,
            [M("Ranking Loja", "#"), C("dLojas", "Nome da Loja", "Loja"), C("dLojas", "País"), M("Faturamento"),
             M("Lucro"), M("Pedidos"), M("Taxa de Devolução")],
-           "Ranking de lojas", M("Faturamento"), "Ordenado por faturamento")
+           "Ranking de lojas", M("Faturamento"), "Ordenado por faturamento",
+           larguras=[28, 138, 104, 120, 120, 58, 85], fonte=10)
     return p
 
 
