@@ -1,0 +1,10 @@
+/// Pasta com as bases (termina em barra invertida). Troque pelo caminho da pasta data/ na sua máquina.
+expression PastaDados = "D:\Estudos\PROJETOS POWER BI\portfolio-analise-comercial\data\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+	annotation PBI_ResultType = Text
+
+/// Nome fictício da empresa. Substitui a marca da base de estudo nos nomes de produto e na marca própria.
+expression NomeEmpresa = "Vértice Eletro" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+	annotation PBI_ResultType = Text
+

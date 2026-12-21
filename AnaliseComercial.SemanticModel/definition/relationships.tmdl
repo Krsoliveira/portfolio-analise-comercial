@@ -1,0 +1,28 @@
+relationship vendas_produtos
+	fromColumn: fVendas.SKU
+	toColumn: dProdutos.SKU
+
+relationship vendas_lojas
+	fromColumn: fVendas.'ID Loja'
+	toColumn: dLojas.'ID Loja'
+
+relationship vendas_clientes
+	fromColumn: fVendas.'ID Cliente'
+	toColumn: dClientes.'ID Cliente'
+
+relationship vendas_calendario
+	fromColumn: fVendas.'Data da Venda'
+	toColumn: dCalendario.Data
+
+relationship devolucoes_produtos
+	fromColumn: fDevolucoes.SKU
+	toColumn: dProdutos.SKU
+
+relationship devolucoes_lojas
+	fromColumn: fDevolucoes.'ID Loja'
+	toColumn: dLojas.'ID Loja'
+
+relationship devolucoes_calendario
+	fromColumn: fDevolucoes.'Data Devolução'
+	toColumn: dCalendario.Data
+

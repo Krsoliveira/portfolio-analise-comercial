@@ -1,0 +1,86 @@
+/// Calendário de anos completos que cobre vendas e devoluções. "Tem Vendas" marca os dias até a última venda (30/06/2022),
+/// usado para comparar o ano parcial com o mesmo período do ano anterior.
+table dCalendario
+	dataCategory: Time
+
+	column Data
+		dataType: dateTime
+		isKey
+		formatString: dd/mm/yyyy
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Data]
+
+	column Ano
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Ano]
+
+	column 'Mês Num'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Mês Num]
+
+	column Mês
+		dataType: string
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Mês]
+		sortByColumn: 'Mês Num'
+
+	column 'Ano Mês Num'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Ano Mês Num]
+
+	column 'Ano Mês'
+		dataType: string
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Ano Mês]
+		sortByColumn: 'Ano Mês Num'
+
+	column Trimestre
+		dataType: string
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Trimestre]
+
+	column 'Tem Vendas'
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Tem Vendas]
+
+	partition dCalendario = calculated
+		mode: import
+		source =
+				VAR PrimeiraVenda = MIN ( fVendas[Data da Venda] )
+				VAR UltimaVenda = MAX ( fVendas[Data da Venda] )
+				VAR UltimaData = MAX ( UltimaVenda, MAX ( fDevolucoes[Data Devolução] ) )
+				VAR Datas =
+				    SELECTCOLUMNS (
+				        CALENDAR ( DATE ( YEAR ( PrimeiraVenda ), 1, 1 ), DATE ( YEAR ( UltimaData ), 12, 31 ) ),
+				        "Data", [Date]
+				    )
+				RETURN
+				    ADDCOLUMNS (
+				        Datas,
+				        "Ano", YEAR ( [Data] ),
+				        "Mês Num", MONTH ( [Data] ),
+				        "Mês", FORMAT ( [Data], "mmm", "pt-BR" ),
+				        "Ano Mês Num", YEAR ( [Data] ) * 100 + MONTH ( [Data] ),
+				        "Ano Mês", FORMAT ( [Data], "mmm/yy", "pt-BR" ),
+				        "Trimestre", "T" & QUARTER ( [Data] ),
+				        "Tem Vendas", [Data] <= UltimaVenda
+				    )
+
